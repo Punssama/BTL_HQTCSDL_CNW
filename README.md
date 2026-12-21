@@ -77,6 +77,17 @@ Ngôn ngữ dự án: PHP
     $dsn = "sqlsrv:Server=127.0.0.1,1433;Database=app_db;Encrypt=true;TrustServerCertificate=true";
     $pdo = new PDO($dsn, "sa", "Minh020099#");
     ```
+6. Hoặc sửa trong .env của Laravel
+    ```.env
+     DB_CONNECTION=sqlsrv
+     DB_HOST=127.0.0.1
+     DB_PORT=1433
+     DB_DATABASE=ecomm_mini
+     DB_USERNAME=sa
+     DB_PASSWORD="Minh020099#"
+     DB_ENCRYPT=yes
+     DB_TRUST_SERVER_CERTIFICATE=true
+    ```
 
 ## Quy định dự án
 
