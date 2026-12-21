@@ -52,7 +52,7 @@ Ngôn ngữ dự án: PHP
     | :--------------- | :-------------------------------------------------- |
     | Host             | `127.0.0.1`                                         |
     | Port             | `1433`                                              |
-    | Database         | `app_db`                                            |
+    | Database         | `ecomm_mini`                                            |
     | User             | `sa`                                                |
     | Password         | `Minh020099#`                                       |
     | Encryption / SSL | Bật `TrustServerCertificate=true` khi kết nối local |
