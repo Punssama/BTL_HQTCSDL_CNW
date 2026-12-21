@@ -2,7 +2,6 @@
 Tên dự án: Hệ thống thương mại điện tử thu nhỏ
 Ngày tạo: 21/12/2026
 Lớp: 66KTPM2
-Trưởng nhóm: Đặng Huy Phong
 CSDL: SQL Server
 Ngôn ngữ dự án: PHP
 ---
