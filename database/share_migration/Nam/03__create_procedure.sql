@@ -60,9 +60,7 @@ BEGIN
             END
         END
         ELSE IF EXISTS (SELECT 1 FROM dbo.customers WHERE customer_code = @customer_code)
-        BEGIN
             THROW 50003, N'Mã khách hàng đã tồn tại.', 1;
-        END
 
         INSERT INTO dbo.customers (customer_code, customer_name, customer_address, is_active)
         VALUES (@customer_code, @customer_name, @customer_address, 1);
@@ -226,9 +224,7 @@ BEGIN
             END
         END
         ELSE IF EXISTS (SELECT 1 FROM dbo.suppliers WHERE supplier_code = @supplier_code)
-        BEGIN
             THROW 50012, N'Mã nhà cung cấp đã tồn tại.', 1;
-        END
 
         INSERT INTO dbo.suppliers (supplier_code, supplier_name, is_active)
         VALUES (@supplier_code, @supplier_name, 1);
@@ -387,9 +383,7 @@ BEGIN
         VALUES (@phone, @owner_id);
     END
     ELSE
-    BEGIN
         THROW 50024, N'owner_type không hợp lệ (chỉ nhận customer, supplier hoặc staff).', 1;
-    END
 
     SELECT phone_number_id, phone, staff_id, customer_id, supplier_id
     FROM dbo.phone_numbers
