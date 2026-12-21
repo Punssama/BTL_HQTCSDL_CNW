@@ -1,58 +1,112 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+---
+Tên dự án: Hệ thống thương mại điện tử thu nhỏ
+Ngày tạo: 21/12/2026
+Lớp: 66KTPM2
+Trưởng nhóm: Đặng Huy Phong
+CSDL: SQL Server
+Ngôn ngữ dự án: PHP
+---
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# Bài tập lớn Hệ quản trị cơ sở dữ liệu
 
-## About Laravel
+## Tên dự án: Hệ thống thương mại điện tử thu nhỏ (Mini Ecommerce)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### Thành viên dự án
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Đặng Huy Phong (Trưởng nhóm)
+- Nguyễn Việt Quang
+- Trần Đức Phú
+- Đinh Tiến Giao
+- Hoàng Bảo Nam
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Yêu cầu môi trường
 
-## Learning Laravel
+- **Git**
+- **Docker** và **Docker Compose**
+- **PHP** có cài driver kết nối SQL Server (`pdo_sqlsrv` hoặc `sqlsrv`) kèm Microsoft ODBC Driver 17/18
+- Công cụ quản trị CSDL (DBeaver, DataGrip, SSMS, Azure Data Studio hoặc `sqlcmd`)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Hướng dẫn chạy dự án
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+1. **Clone repository**
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+    ```bash
+    git clone [https://github.com/Punssama/BTL_HQTCSDL_CNW](https://github.com/Punssama/BTL_HQTCSDL_CNW)
+    cd BTL_HQTCSDL_CNW
+    ```
 
-## Agentic Development
+2. **Khởi động SQL Server bằng Docker Compose**
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+    ```bash
+    docker compose up -d
+    ```
+
+    Kiểm tra container đang chạy:
+
+    ```bash
+    docker compose ps
+    ```
+
+3. **Thông tin kết nối SQL Server (local mặc định)**
+
+    | Thông số         | Giá trị                                             |
+    | :--------------- | :-------------------------------------------------- |
+    | Host             | `127.0.0.1`                                         |
+    | Port             | `1433`                                              |
+    | Database         | `app_db`                                            |
+    | User             | `sa`                                                |
+    | Password         | `Minh020099#`                                       |
+    | Encryption / SSL | Bật `TrustServerCertificate=true` khi kết nối local |
+
+    > Lưu ý: Thông tin trên chỉ dùng cho môi trường bài tập lớn chạy local. Nếu tự đổi mật khẩu hoặc port bằng file `.env`, không đẩy file `.env` lên Git.
+
+4. **Khởi tạo CSDL và chạy migration**
+    - Chạy file khởi tạo để tạo database `app_db` và bảng theo dõi `dbo.schema_migrations`:
+        ```bash
+        sqlcmd -S 127.0.0.1,1433 -U sa -P "Minh020099#" -C -i database/migrations/share_migration/01__init.sql
+        ```
+        _(Hoặc mở file `database/migrations/share_migration/01__init.sql` bằng DBeaver / DataGrip / SSMS và chạy trực tiếp.)_
+    - Kiểm tra trạng thái migration:
+        ```sql
+        SELECT * FROM app_db.dbo.schema_migrations;
+        ```
+    - Tiếp tục chạy các file `.sql` trong thư mục migration của các thành viên theo đúng thứ tự phụ thuộc khóa ngoại (nếu có).
+
+5. **Kết nối từ PHP (`pdo_sqlsrv`)**
+    ```php
+    $dsn = "sqlsrv:Server=127.0.0.1,1433;Database=app_db;Encrypt=true;TrustServerCertificate=true";
+    $pdo = new PDO($dsn, "sa", "Minh020099#");
+    ```
+
+## Quy định dự án
+
+- **Quản lý schema bằng Git & Pull Request:** Mọi thay đổi bảng/cột/khóa ngoại đều phải viết thành file `.sql` và mở Pull Request để nhóm duyệt (không bấm sửa tay trên DB rồi bỏ qua Git).
+- **Cấu trúc thư mục cá nhân:** Luôn tạo file SQL mới trong thư mục mang tên mình theo định dạng `số_thứ_tự__mục_đích.sql` (có đuôi `.sql`).
+    > Ví dụ: `database/migrations/Phong/01__create_table_order.sql`
+- **Thứ tự phụ thuộc khóa ngoại:** Nếu bảng của bạn tham chiếu khóa ngoại tới bảng của thành viên khác, hãy ghi rõ thứ tự file cần chạy trong mô tả Pull Request.
+- **Không sửa migration đã merge:** Không chỉnh sửa trực tiếp `01__init.sql` hay các file `.sql` đã gộp vào nhánh chính; khi cần thêm/sửa/xóa cột hoặc bảng, hãy tạo một file migration mới.
+- **Không đẩy file dump cá nhân đè lên repo:** Chỉ thêm các file migration riêng lẻ, không export toàn bộ database từ máy cá nhân để commit lên Git.
+- **Kiểm tra trước khi push:** Test kỹ dữ liệu và chức năng trên máy local trước khi đẩy code; tuyệt đối không tự ý sửa các module không được phân công.
+
+## Quy ước Commit
+
+Cú pháp: `<type>(<scope>): <mô tả ngắn>`
+
+| Tag        | Mục đích                                  | Ví dụ                                     |
+| :--------- | :---------------------------------------- | :---------------------------------------- |
+| `feat`     | Thêm tính năng hoặc bảng/migration mới    | `feat(db): add 01__create_table_order`    |
+| `fix`      | Sửa lỗi code hoặc câu lệnh SQL            | `fix(db): fix foreign key order table`    |
+| `chore`    | Cấu hình Docker, môi trường, việc phụ trợ | `chore(docker): add mssql compose file`   |
+| `docs`     | Cập nhật tài liệu, README                 | `docs: update local setup guide`          |
+| `refactor` | Tái cấu trúc code không đổi nghiệp vụ     | `refactor(order): split validation logic` |
+| `style`    | Định dạng lại code, thụt lề               | `style: format php files`                 |
+| `perf`     | Tối ưu truy vấn, index                    | `perf(sql): add index on orders`          |
+| `test`     | Thêm hoặc sửa test                        | `test(auth): add login test cases`        |
+
+## Lệnh Docker hữu ích
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+docker compose logs -f mssql   # Xem log SQL Server
+docker compose down            # Dừng container (giữ nguyên dữ liệu)
+docker compose down -v         # Dừng và xóa sạch volume dữ liệu (cẩn thận)
 ```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
