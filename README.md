@@ -60,7 +60,7 @@ Ngôn ngữ dự án: PHP
     > Lưu ý: Thông tin trên chỉ dùng cho môi trường bài tập lớn chạy local. Nếu tự đổi mật khẩu hoặc port bằng file `.env`, không đẩy file `.env` lên Git.
 
 4. **Khởi tạo CSDL và chạy migration**
-    - Chạy file khởi tạo để tạo database `app_db` và bảng theo dõi `dbo.schema_migrations`:
+    - Chạy file khởi tạo để tạo database `ecomm_mini` và bảng theo dõi `dbo.schema_migrations`:
         ```bash
         sqlcmd -S 127.0.0.1,1433 -U sa -P "Minh020099#" -C -i database/migrations/share_migration/01__init.sql
         ```
@@ -73,7 +73,7 @@ Ngôn ngữ dự án: PHP
 
 5. **Kết nối từ PHP (`pdo_sqlsrv`)**
     ```php
-    $dsn = "sqlsrv:Server=127.0.0.1,1433;Database=app_db;Encrypt=true;TrustServerCertificate=true";
+    $dsn = "sqlsrv:Server=127.0.0.1,1433;Database=ecomm_mini;Encrypt=true;TrustServerCertificate=true";
     $pdo = new PDO($dsn, "sa", "Minh020099#");
     ```
 6. Hoặc sửa trong .env của Laravel
