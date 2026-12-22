@@ -1,6 +1,4 @@
-
 -- 1. Tính tổng giá trị hàng tồn kho
-
 CREATE OR ALTER FUNCTION dbo.fn_total_inventory_value()
 RETURNS DECIMAL(18,2)
 AS
@@ -14,9 +12,7 @@ BEGIN
 END;
 GO
 
-
 -- 2. Đếm số sản phẩm theo danh mục
-
 CREATE OR ALTER FUNCTION dbo.fn_count_products_by_type
 (
     @product_type_id BIGINT
