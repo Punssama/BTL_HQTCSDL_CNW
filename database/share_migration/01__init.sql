@@ -25,3 +25,4 @@ BEGIN
     VALUES ('001', N'Init database and schema_migrations table');
 END
 GO
+
