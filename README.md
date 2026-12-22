@@ -17,6 +17,7 @@ Ngôn ngữ dự án: PHP
 - Trần Đức Phú
 - Đinh Tiến Giao
 - Hoàng Bảo Nam
+- Hoàng Minh Phong
 
 ## Yêu cầu môi trường
 
