@@ -6,7 +6,6 @@ CREATE OR ALTER VIEW dbo.vw_customers_with_phones
 AS
 SELECT
     c.customer_id,
-    c.customer_code,
     c.customer_name,
     c.customer_address,
     c.is_active,
@@ -27,18 +26,18 @@ END
 GO
 
 -- 3. Dữ liệu mẫu (chỉ chèn nếu chưa có)
-IF NOT EXISTS (SELECT 1 FROM dbo.customers WHERE customer_code = 'KH001')
-    INSERT INTO dbo.customers (customer_code, customer_name, customer_address)
+IF NOT EXISTS (SELECT 1 FROM dbo.customers)
+    INSERT INTO dbo.customers (customer_name, customer_address)
     VALUES
-        ('KH001', N'Nguyễn Minh Anh', N'175 Tây Sơn, Hà Nội'),
-        ('KH002', N'Trần Quốc Bảo',   N'28 Nguyễn Trãi, Hà Nội'),
-        ('KH003', N'Lê Thu Hà',       N'120 Cầu Giấy, Hà Nội');
+        (N'Nguyễn Minh Anh', N'175 Tây Sơn, Hà Nội'),
+        (N'Trần Quốc Bảo',   N'28 Nguyễn Trãi, Hà Nội'),
+        (N'Lê Thu Hà',       N'120 Cầu Giấy, Hà Nội');
 
-IF NOT EXISTS (SELECT 1 FROM dbo.suppliers WHERE supplier_code = 'NCC001')
-    INSERT INTO dbo.suppliers (supplier_code, supplier_name)
+IF NOT EXISTS (SELECT 1 FROM dbo.suppliers)
+    INSERT INTO dbo.suppliers (supplier_name)
     VALUES
-        ('NCC001', N'Công ty Công nghệ Việt Phát'),
-        ('NCC002', N'Tổng kho Phụ kiện Miền Bắc');
+        (N'Công ty Công nghệ Việt Phát'),
+        (N'Tổng kho Phụ kiện Miền Bắc');
 
 IF NOT EXISTS (SELECT 1 FROM dbo.phone_numbers)
     INSERT INTO dbo.phone_numbers (phone, customer_id, supplier_id)

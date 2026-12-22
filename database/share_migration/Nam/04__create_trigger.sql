@@ -1,8 +1,11 @@
 USE [ecomm_mini];
 GO
 
--- 1. Tự động viết hoa mã khách hàng khi thêm hoặc sửa
-CREATE OR ALTER TRIGGER dbo.trg_customers_upper_code
+-- 1. Tự động cắt khoảng trắng thừa ở tên và địa chỉ khách hàng khi thêm hoặc sửa
+DROP TRIGGER IF EXISTS dbo.trg_customers_upper_code;
+GO
+
+CREATE OR ALTER TRIGGER dbo.trg_customers_trim_data
 ON dbo.customers
 AFTER INSERT, UPDATE
 AS
@@ -11,7 +14,8 @@ BEGIN
     IF TRIGGER_NESTLEVEL() > 1 RETURN; -- Tránh trigger tự gọi lại chính nó
 
     UPDATE c
-    SET c.customer_code = UPPER(LTRIM(RTRIM(c.customer_code)))
+    SET c.customer_name    = LTRIM(RTRIM(c.customer_name)),
+        c.customer_address = LTRIM(RTRIM(c.customer_address))
     FROM dbo.customers c
     INNER JOIN inserted i ON c.customer_id = i.customer_id;
 END
