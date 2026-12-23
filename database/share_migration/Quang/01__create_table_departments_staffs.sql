@@ -1,5 +1,5 @@
 CREATE TABLE departments (
-    deparment_id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    department_id BIGINT IDENTITY(1,1) PRIMARY KEY,
     department_name VARCHAR(255) NOT NULL
 );
 GO
