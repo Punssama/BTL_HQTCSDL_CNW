@@ -1,10 +1,10 @@
 USE [ecomm_mini];
 GO
 
--- Giao tác xác nhận giao COD thành công và chốt thanh toán
+-- Transaction: Xác nhận giao COD thành công và chốt thanh toán trong cùng 1 giao tác
 CREATE OR ALTER PROCEDURE dbo.sp_complete_cod_delivery
     @shipment_id BIGINT,
-    @note        NVARCHAR(255) = N'Giao hàng COD thành công'
+    @description NVARCHAR(255) = N'Giao hàng COD thành công'
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -16,14 +16,14 @@ BEGIN
         DECLARE @order_id BIGINT, @ship_status VARCHAR(30);
 
         SELECT @order_id = order_id, @ship_status = status
-        FROM dbo.shipments WITH (UPDLOCK, ROWLOCK)
+        FROM dbo.shipments
         WHERE shipment_id = @shipment_id;
 
         IF @order_id IS NULL OR @ship_status <> 'shipping'
-            THROW 50030, N'Vận đơn không tồn tại hoặc không ở trạng thái shipping.', 1;
+            THROW 50031, N'Vận đơn không tồn tại hoặc không ở trạng thái shipping.', 1;
 
         UPDATE dbo.shipments
-        SET status = 'delivered', shipped_at = COALESCE(shipped_at, SYSDATETIME()), description = @note
+        SET status = 'delivered', shipped_at = ISNULL(shipped_at, SYSDATETIME()), description = @description
         WHERE shipment_id = @shipment_id;
 
         UPDATE dbo.payments
@@ -31,7 +31,7 @@ BEGIN
         WHERE order_id = @order_id AND method = 'COD' AND status = 'pending';
 
         IF @@ROWCOUNT = 0
-            THROW 50031, N'Không tìm thấy thanh toán COD pending cho đơn hàng.', 1;
+            THROW 50032, N'Không tìm thấy thanh toán COD đang pending cho đơn hàng.', 1;
 
         COMMIT TRANSACTION;
     END TRY
@@ -42,7 +42,7 @@ BEGIN
 END;
 GO
 
-IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'mphong_006')
+IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'mphong_005')
     INSERT INTO dbo.schema_migrations (version, description)
-    VALUES ('mphong_006', N'Create transaction procedure for COD delivery');
+    VALUES ('mphong_005', N'Create transaction procedure sp_complete_cod_delivery');
 GO
