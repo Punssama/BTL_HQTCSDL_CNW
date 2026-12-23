@@ -31,5 +31,4 @@ BEGIN
 END;
 GO
 
-git commit -m "feat(db): add 02__create_procedure"
-git push origin phu/purchase-receipts
+

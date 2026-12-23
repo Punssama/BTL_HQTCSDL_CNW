@@ -6,7 +6,7 @@ CREATE OR ALTER PROCEDURE sp_CreatePurchaseWithDetail
     @supplier_id BIGINT,
     @staff_id BIGINT,
     @purchase_date DATE,
-    @product_id INT,
+    @product_id BIGINT,
     @quantity INT,
     @price DECIMAL(18,2)
 AS
