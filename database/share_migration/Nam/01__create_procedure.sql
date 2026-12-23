@@ -55,7 +55,7 @@ BEGIN
 END
 GO
 
-IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'nam_003')
+IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'nam_001')
     INSERT INTO dbo.schema_migrations (version, description)
-    VALUES ('nam_003', N'Create basic stored procedures');
+    VALUES ('nam_001', N'Create basic stored procedures');
 GO

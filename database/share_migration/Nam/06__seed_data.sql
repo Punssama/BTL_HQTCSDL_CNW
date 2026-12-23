@@ -24,7 +24,7 @@ IF NOT EXISTS (SELECT 1 FROM dbo.phone_numbers)
         ('02438556677', NULL, 1);
 GO
 
-IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'nam_008')
+IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'nam_006')
     INSERT INTO dbo.schema_migrations (version, description)
-    VALUES ('nam_008', N'Seed sample data for customers, suppliers, and phone_numbers');
+    VALUES ('nam_006', N'Seed sample data for customers, suppliers, and phone_numbers');
 GO
