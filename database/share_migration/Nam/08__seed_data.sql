@@ -1,31 +1,7 @@
 USE [ecomm_mini];
 GO
 
--- 1. View: Xem danh sách khách hàng kèm số điện thoại
-CREATE OR ALTER VIEW dbo.vw_customers_with_phones
-AS
-SELECT
-    c.customer_id,
-    c.customer_name,
-    c.customer_address,
-    c.is_active,
-    p.phone
-FROM dbo.customers c
-LEFT JOIN dbo.phone_numbers p ON c.customer_id = p.customer_id;
-GO
-
--- 2. Function: Đếm số lượng SĐT của 1 khách hàng
-CREATE OR ALTER FUNCTION dbo.fn_count_customer_phones (@customer_id BIGINT)
-RETURNS INT
-AS
-BEGIN
-    DECLARE @total INT;
-    SELECT @total = COUNT(*) FROM dbo.phone_numbers WHERE customer_id = @customer_id;
-    RETURN ISNULL(@total, 0);
-END
-GO
-
--- 3. Dữ liệu mẫu (chỉ chèn nếu chưa có)
+-- Dữ liệu mẫu (chỉ chèn nếu bảng chưa có dữ liệu)
 IF NOT EXISTS (SELECT 1 FROM dbo.customers)
     INSERT INTO dbo.customers (customer_name, customer_address)
     VALUES
@@ -48,7 +24,7 @@ IF NOT EXISTS (SELECT 1 FROM dbo.phone_numbers)
         ('02438556677', NULL, 1);
 GO
 
-IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'nam_005')
+IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'nam_008')
     INSERT INTO dbo.schema_migrations (version, description)
-    VALUES ('nam_005', N'Create basic view, function and seed data');
+    VALUES ('nam_008', N'Seed sample data for customers, suppliers, and phone_numbers');
 GO
