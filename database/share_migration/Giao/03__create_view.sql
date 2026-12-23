@@ -2,7 +2,6 @@ CREATE OR ALTER VIEW dbo.vw_product_details
 AS
 SELECT
     p.product_id,
-    p.product_code,
     p.product_name,
     pt.product_type,
     p.stock,

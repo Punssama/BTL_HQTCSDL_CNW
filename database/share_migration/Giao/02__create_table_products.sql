@@ -1,7 +1,6 @@
 CREATE TABLE products (
     product_id BIGINT IDENTITY(1,1)
         CONSTRAINT PK_products PRIMARY KEY,
-    product_code VARCHAR(50) NOT NULL UNIQUE,
     product_type_id BIGINT NOT NULL,
     product_name NVARCHAR(200) NOT NULL,
     stock INT NOT NULL DEFAULT 0,
