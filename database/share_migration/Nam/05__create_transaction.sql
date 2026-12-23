@@ -38,7 +38,7 @@ BEGIN
 END
 GO
 
-IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'nam_007')
+IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'nam_005')
     INSERT INTO dbo.schema_migrations (version, description)
-    VALUES ('nam_007', N'Create transaction procedure sp_customer_create_with_phone');
+    VALUES ('nam_005', N'Create transaction procedure sp_customer_create_with_phone');
 GO

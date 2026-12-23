@@ -14,7 +14,7 @@ FROM dbo.customers c
 LEFT JOIN dbo.phone_numbers p ON c.customer_id = p.customer_id;
 GO
 
-IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'nam_005')
+IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'nam_003')
     INSERT INTO dbo.schema_migrations (version, description)
-    VALUES ('nam_005', N'Create view vw_customers_with_phones');
+    VALUES ('nam_003', N'Create view vw_customers_with_phones');
 GO

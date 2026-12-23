@@ -14,7 +14,7 @@ BEGIN
 END
 GO
 
-IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'nam_006')
+IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'nam_004')
     INSERT INTO dbo.schema_migrations (version, description)
-    VALUES ('nam_006', N'Create function fn_count_customer_phones');
+    VALUES ('nam_004', N'Create function fn_count_customer_phones');
 GO

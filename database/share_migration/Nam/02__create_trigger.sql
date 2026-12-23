@@ -36,7 +36,7 @@ BEGIN
 END
 GO
 
-IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'nam_004')
+IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'nam_002')
     INSERT INTO dbo.schema_migrations (version, description)
-    VALUES ('nam_004', N'Create basic triggers for customers');
+    VALUES ('nam_002', N'Create basic triggers for customers');
 GO
