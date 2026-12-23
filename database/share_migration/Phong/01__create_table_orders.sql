@@ -13,7 +13,8 @@ ALTER TABLE orders ADD CONSTRAINT Fk_orders_customers FOREIGN KEY (customer_id) 
 CREATE TABLE order_detail
 (
     order_id BIGINT FOREIGN KEY REFERENCES orders(order_id),
-    prod_id INT  FOREIGN KEY REFERENCES products(product_id),
+    prod_id INT  FOREIGN KEY REFERENCES products(product_id) ON DELETE CASCADE ,
     quantity INT NOT NULL CHECK (quantity >= 0),
     price decimal(18,2) NOT NULL CHECK (price >= 0)
 )
+
