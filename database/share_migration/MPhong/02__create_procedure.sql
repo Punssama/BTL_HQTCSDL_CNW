@@ -1,8 +1,8 @@
 USE [ecomm_mini];
 GO
 
--- 1. Tạo thanh toán mới
-CREATE OR ALTER PROCEDURE dbo.sp_record_payment
+-- 1. Tạo giao dịch thanh toán mới
+CREATE OR ALTER PROCEDURE dbo.sp_payment_create
     @order_id          BIGINT,
     @method            VARCHAR(30) = 'COD',
     @status            VARCHAR(30) = 'pending',
@@ -22,8 +22,8 @@ BEGIN
 END;
 GO
 
--- 2. Phân công vận đơn cho nhân viên giao hàng
-CREATE OR ALTER PROCEDURE dbo.sp_assign_shipment
+-- 2. Tạo vận đơn cho nhân viên giao hàng
+CREATE OR ALTER PROCEDURE dbo.sp_shipment_create
     @order_id    BIGINT,
     @staff_id    BIGINT = NULL,
     @description NVARCHAR(255) = NULL
@@ -36,7 +36,7 @@ BEGIN
 END;
 GO
 
-IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'mphong_003')
+IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = 'mphong_002')
     INSERT INTO dbo.schema_migrations (version, description)
-    VALUES ('mphong_003', N'Create stored procedures for payments and shipments');
+    VALUES ('mphong_002', N'Create stored procedures for payments and shipments');
 GO
