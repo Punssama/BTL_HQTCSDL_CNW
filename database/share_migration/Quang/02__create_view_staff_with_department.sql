@@ -1,3 +1,6 @@
+USE [ecomm_mini];
+GO
+
 CREATE OR ALTER VIEW vw_StaffDepartmentInfo
 AS
 SELECT 
@@ -15,6 +18,3 @@ FROM staffs s
 JOIN departments d ON s.department_id = d.department_id
 LEFT JOIN staffs m ON s.manager_id = m.staff_id;
 GO
-
---Chay Thu
-SELECT * FROM vw_StaffDepartmentInfo

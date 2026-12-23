@@ -1,3 +1,6 @@
+USE [ecomm_mini];
+GO
+
 CREATE OR ALTER FUNCTION fn_CountActiveStaffByDept
 (
     @department_id BIGINT

@@ -1,3 +1,6 @@
+USE [ecomm_mini];
+GO
+
 CREATE OR ALTER TRIGGER trg_CheckStaffManager
 ON staffs
 AFTER INSERT, UPDATE
