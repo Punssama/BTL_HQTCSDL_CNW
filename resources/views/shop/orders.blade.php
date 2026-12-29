@@ -38,7 +38,12 @@
                         </div>
                         <p class="text-xs text-slate-600 mt-1">
                             Địa chỉ giao: <strong class="text-slate-900">{{ $order->order_address }}</strong> ·
-                            NV phụ trách: {{ $order->staff_name }}
+                            NV phụ trách:
+                            @if ($order->staff_name)
+                                <strong class="text-slate-900">{{ $order->staff_name }}</strong>
+                            @else
+                                <span class="text-amber-700 font-semibold">Chờ nhân viên trực ca tiếp nhận</span>
+                            @endif
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 text-xs">

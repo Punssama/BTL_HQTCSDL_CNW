@@ -18,35 +18,79 @@
         </div>
     </div>
 
+    @if (($unassignedCount ?? 0) > 0)
+        <div class="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 flex items-center justify-between gap-3">
+            <div>
+                <strong>Có {{ $unassignedCount }} đơn hàng khách tự đặt trên web đang để trống mã nhân viên</strong> — nhân viên trực ca vui lòng chọn mã nhân viên và bấm <strong>Nhận đơn</strong> ở danh sách bên dưới.
+            </div>
+        </div>
+    @endif
+
     <div class="space-y-4">
         @forelse ($orders as $order)
-            @php $items = $details->get($order->order_id, collect()); @endphp
-            <article class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-                <div class="px-5 py-4 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-50/60">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-base font-bold text-indigo-600">Đơn hàng #{{ $order->order_id }}</span>
-                            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 tabular-nums">
-                                {{ \Carbon\Carbon::parse($order->order_date)->format('d/m/Y H:i') }}
-                            </span>
-                            <span class="text-sm font-bold text-emerald-700 tabular-nums">{{ number_format($order->total_amount, 0, ',', '.') }} đ</span>
+            @php
+                $items = $details->get($order->order_id, collect());
+                $isUnassigned = $order->staff_id === null;
+            @endphp
+            <article class="bg-white rounded-xl border {{ $isUnassigned ? 'border-amber-400 ring-1 ring-amber-200' : 'border-slate-200' }} shadow-xs overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 flex flex-col gap-3 {{ $isUnassigned ? 'bg-amber-50/60' : 'bg-slate-50/60' }}">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-base font-bold text-indigo-600">Đơn hàng #{{ $order->order_id }}</span>
+                                <span class="text-xs px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 tabular-nums">
+                                    {{ \Carbon\Carbon::parse($order->order_date)->format('d/m/Y H:i') }}
+                                </span>
+                                <span class="text-sm font-bold text-emerald-700 tabular-nums">{{ number_format($order->total_amount, 0, ',', '.') }} đ</span>
+                                @if ($isUnassigned)
+                                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 font-semibold">
+                                        Chờ NV trực ca điền mã
+                                    </span>
+                                @endif
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">
+                                Khách hàng: <strong class="text-slate-900">{{ $order->customer_name }}</strong> ·
+                                NV xử lý:
+                                @if ($isUnassigned)
+                                    <strong class="text-amber-700">Chưa có (Trống)</strong>
+                                @else
+                                    <strong class="text-slate-900">#{{ $order->staff_id }} {{ $order->staff_name }}</strong>
+                                @endif
+                                · Địa chỉ: {{ $order->order_address }}
+                            </p>
                         </div>
-                        <p class="text-xs text-slate-600 mt-1">
-                            Khách hàng: <strong class="text-slate-900">{{ $order->customer_name }}</strong> ·
-                            NV xử lý: <strong class="text-slate-900">{{ $order->staff_name }}</strong> ·
-                            Địa chỉ: {{ $order->order_address }}
-                        </p>
+                        <div class="flex flex-wrap gap-1.5 shrink-0">
+                            <button type="button" data-open-dialog="dlg-add-detail-{{ $order->order_id }}"
+                                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer">+ Thêm SP</button>
+                            <button type="button" data-open-dialog="dlg-edit-order-{{ $order->order_id }}"
+                                class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Sửa địa chỉ</button>
+                            <form action="{{ route('orders.destroy', $order->order_id) }}" method="POST" class="inline">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer">Xóa đơn</button>
+                            </form>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap gap-1.5 shrink-0">
-                        <button type="button" data-open-dialog="dlg-add-detail-{{ $order->order_id }}"
-                            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer">+ Thêm SP</button>
-                        <button type="button" data-open-dialog="dlg-edit-order-{{ $order->order_id }}"
-                            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">Sửa địa chỉ</button>
-                        <form action="{{ route('orders.destroy', $order->order_id) }}" method="POST" class="inline">
-                            @csrf @method('DELETE')
-                            <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer">Xóa đơn</button>
+
+                    @if ($isUnassigned)
+                        <form action="{{ route('orders.assign-staff', $order->order_id) }}" method="POST"
+                            class="pt-2.5 border-t border-amber-200/80 flex flex-wrap items-center gap-2">
+                            @csrf @method('PATCH')
+                            <label for="assign-staff-{{ $order->order_id }}" class="text-xs font-semibold text-amber-900">
+                                Nhân viên trực ca tiếp nhận đơn:
+                            </label>
+                            <select id="assign-staff-{{ $order->order_id }}" name="staff_id" required
+                                class="min-h-[36px] rounded-lg border border-amber-300 bg-white px-2.5 text-xs text-slate-800">
+                                <option value="">-- Chọn mã nhân viên trực ca --</option>
+                                @foreach ($staffs as $s)
+                                    <option value="{{ $s->staff_id }}">#{{ $s->staff_id }} — {{ $s->staff_name }}</option>
+                                @endforeach
+                            </select>
+                            <button type="submit"
+                                class="min-h-[36px] px-3.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 cursor-pointer">
+                                Nhận đơn &amp; Điền mã NV
+                            </button>
                         </form>
-                    </div>
+                    @endif
                 </div>
 
                 <div class="table-wrapper" tabindex="0" role="region" aria-label="Chi tiết đơn hàng #{{ $order->order_id }}">

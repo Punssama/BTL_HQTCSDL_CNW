@@ -105,7 +105,7 @@ IF OBJECT_ID(N'dbo.orders', N'U') IS NULL
 CREATE TABLE dbo.orders (
     order_id      BIGINT IDENTITY(1,1) PRIMARY KEY,
     customer_id   BIGINT        NOT NULL,
-    staff_id      BIGINT        NOT NULL,
+    staff_id      BIGINT        NULL,
     order_address NVARCHAR(255) NOT NULL,
     order_date    DATETIME2(0)  NOT NULL DEFAULT SYSDATETIME(),
 

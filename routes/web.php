@@ -103,6 +103,7 @@ Route::prefix('orders')->name('orders.')->group(function () {
     Route::post('/pos', [OrderController::class, 'posStore'])->name('pos.store');
     Route::post('/', [OrderController::class, 'store'])->name('store');
     Route::put('/{id}', [OrderController::class, 'update'])->name('update');
+    Route::patch('/{id}/assign-staff', [OrderController::class, 'assignStaff'])->name('assign-staff');
     Route::delete('/{id}', [OrderController::class, 'destroy'])->name('destroy');
     Route::post('/{id}/details', [OrderController::class, 'addDetail'])->name('details.store');
     Route::delete('/{orderId}/details/{productId}', [OrderController::class, 'destroyDetail'])->name('details.destroy');

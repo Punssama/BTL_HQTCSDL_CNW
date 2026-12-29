@@ -171,20 +171,10 @@ class ShopController extends Controller
                     }
                 }
 
-                // Tự động gán nhân viên kinh doanh đang hoạt động phụ trách đơn online
-                $staff = DB::table('staffs')
-                    ->where('is_active', 1)
-                    ->orderByRaw('CASE WHEN department_id = 2 THEN 0 ELSE 1 END')
-                    ->orderBy('staff_id')
-                    ->first();
-
-                if (! $staff) {
-                    throw new \RuntimeException('Hệ thống chưa có nhân viên phụ trách đơn hàng.');
-                }
-
+                // Đơn hàng khách tự đặt trên web để trống staff_id (NULL) để nhân viên trực ca tiếp nhận & điền sau
                 $newOrderId = DB::table('orders')->insertGetId([
                     'customer_id' => $customerId,
-                    'staff_id' => (int) $staff->staff_id,
+                    'staff_id' => null,
                     'order_address' => trim($data['order_address']),
                 ], 'order_id');
 
@@ -214,7 +204,7 @@ class ShopController extends Controller
 
             return redirect()
                 ->route('shop.orders')
-                ->with('success', "Đặt hàng thành công! Mã đơn hàng #{$orderId} đã được ghi nhận và trừ tồn kho.");
+                ->with('success', "Đặt hàng thành công! Đơn hàng #{$orderId} đã được gửi tới hệ thống (đang chờ nhân viên trực ca tiếp nhận).");
         } catch (QueryException $e) {
             return back()->withInput()->with('error', $this->sqlErrorMessage($e));
         } catch (\Throwable $e) {

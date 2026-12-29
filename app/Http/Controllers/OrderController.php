@@ -119,8 +119,11 @@ class OrderController extends Controller
     public function index()
     {
         $orders = DB::table('vw_order_summary')
+            ->orderByRaw('CASE WHEN staff_id IS NULL THEN 0 ELSE 1 END')
             ->orderByDesc('order_id')
             ->get();
+
+        $unassignedCount = $orders->whereNull('staff_id')->count();
 
         $details = DB::table('order_details as od')
             ->join('products as p', 'od.product_id', '=', 'p.product_id')
@@ -140,7 +143,7 @@ class OrderController extends Controller
         $staffs = DB::table('staffs')->where('is_active', 1)->orderBy('staff_name')->get();
         $products = DB::table('products')->where('is_active', 1)->orderBy('product_name')->get();
 
-        return view('orders.index', compact('orders', 'details', 'customers', 'staffs', 'products'));
+        return view('orders.index', compact('orders', 'unassignedCount', 'details', 'customers', 'staffs', 'products'));
     }
 
     public function store(Request $request)
@@ -200,6 +203,34 @@ class OrderController extends Controller
             ]);
 
             return back()->with('success', "Đã cập nhật địa chỉ đơn hàng #{$orderId}.");
+        } catch (QueryException $e) {
+            return back()->with('error', $this->sqlErrorMessage($e));
+        }
+    }
+
+    public function assignStaff(Request $request, int $orderId)
+    {
+        $data = $request->validate([
+            'staff_id' => 'required|integer',
+        ], [
+            'staff_id.required' => 'Vui lòng chọn nhân viên trực ca phụ trách đơn hàng.',
+        ]);
+
+        $staff = DB::table('staffs')
+            ->where('staff_id', (int) $data['staff_id'])
+            ->where('is_active', 1)
+            ->first();
+
+        if (! $staff) {
+            return back()->with('error', 'Nhân viên được chọn không tồn tại hoặc đã ngừng hoạt động.');
+        }
+
+        try {
+            DB::table('orders')->where('order_id', $orderId)->update([
+                'staff_id' => (int) $staff->staff_id,
+            ]);
+
+            return back()->with('success', "Đã điền mã nhân viên #{$staff->staff_id} ({$staff->staff_name}) tiếp nhận đơn hàng #{$orderId}.");
         } catch (QueryException $e) {
             return back()->with('error', $this->sqlErrorMessage($e));
         }

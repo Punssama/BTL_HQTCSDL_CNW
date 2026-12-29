@@ -10,15 +10,19 @@ class AppUsersSeeder extends Seeder
 {
     public function run(): void
     {
-        // Đảm bảo bảng dbo.users và cột dbo.customers.user_id tồn tại trên SQL Server
-        $sqlPath = database_path('share_migration/04__create_users_table.sql');
-        if (file_exists($sqlPath)) {
-            $sql = file_get_contents($sqlPath);
-            $batches = preg_split('/^\s*GO\s*$/im', $sql);
-            foreach ($batches as $batch) {
-                $batch = trim($batch);
-                if ($batch !== '') {
-                    DB::unprepared($batch);
+        // Đảm bảo bảng dbo.users, customers.user_id và orders.staff_id NULLABLE tồn tại trên SQL Server
+        foreach ([
+            database_path('share_migration/04__create_users_table.sql'),
+            database_path('share_migration/05__allow_null_order_staff.sql'),
+        ] as $sqlPath) {
+            if (file_exists($sqlPath)) {
+                $sql = file_get_contents($sqlPath);
+                $batches = preg_split('/^\s*GO\s*$/im', $sql);
+                foreach ($batches as $batch) {
+                    $batch = trim($batch);
+                    if ($batch !== '') {
+                        DB::unprepared($batch);
+                    }
                 }
             }
         }

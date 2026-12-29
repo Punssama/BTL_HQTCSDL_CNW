@@ -156,4 +156,55 @@ class AppRbacSessionTest extends TestCase
         $this->assertTrue(RbacPolicy::can('delivery', 'ps', 'update'));
         $this->assertFalse(RbacPolicy::can('delivery', 'ps', 'delete'));
     }
+
+    public function test_customer_checkout_leaves_staff_id_null_and_on_duty_staff_can_assign(): void
+    {
+        $product = DB::table('products')->where('is_active', 1)->where('stock', '>=', 2)->first();
+        $staff = DB::table('staffs')->where('is_active', 1)->first();
+        $this->assertNotNull($product);
+        $this->assertNotNull($staff);
+
+        $orderId = null;
+
+        try {
+            // 1. Khách hàng đăng nhập, thêm giỏ hàng và đặt hàng
+            $this->post('/login', ['login' => 'khachhang1', 'password' => '123456'])->assertRedirect('/shop');
+            $this->post('/shop/cart/add', ['product_id' => $product->product_id, 'quantity' => 1])->assertRedirect();
+            $this->post('/shop/checkout', [
+                'order_address' => 'Test Online Order Address',
+                'method' => 'COD',
+            ])->assertRedirect('/shop/orders');
+
+            $order = DB::table('orders')
+                ->where('order_address', 'Test Online Order Address')
+                ->orderByDesc('order_id')
+                ->first();
+            $this->assertNotNull($order);
+            $orderId = (int) $order->order_id;
+            $this->assertNull($order->staff_id);
+
+            // View vw_order_summary vẫn hiển thị đơn khi staff_id NULL
+            $summary = DB::table('vw_order_summary')->where('order_id', $orderId)->first();
+            $this->assertNotNull($summary);
+            $this->assertNull($summary->staff_id);
+            $this->assertNull($summary->staff_name);
+
+            // 2. Nhân viên bán hàng trực ca đăng nhập và điền mã nhân viên nhận đơn
+            $this->post('/logout');
+            $this->post('/login', ['login' => 'sales', 'password' => '123456'])->assertRedirect('/orders/pos');
+            $this->get('/orders')->assertStatus(200)->assertSee('Chờ NV trực ca điền mã');
+            $this->patch("/orders/{$orderId}/assign-staff", ['staff_id' => $staff->staff_id])
+                ->assertSessionHas('success');
+
+            $updated = DB::table('orders')->where('order_id', $orderId)->first();
+            $this->assertSame((int) $staff->staff_id, (int) $updated->staff_id);
+        } finally {
+            if ($orderId !== null) {
+                DB::table('payments')->where('order_id', $orderId)->delete();
+                DB::table('order_details')->where('order_id', $orderId)->delete();
+                DB::table('orders')->where('order_id', $orderId)->delete();
+                DB::table('products')->where('product_id', $product->product_id)->increment('stock', 1);
+            }
+        }
+    }
 }
