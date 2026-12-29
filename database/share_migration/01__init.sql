@@ -46,6 +46,7 @@ GO
 IF OBJECT_ID(N'dbo.customers', N'U') IS NULL
 CREATE TABLE dbo.customers (
     customer_id      BIGINT IDENTITY(1,1) PRIMARY KEY,
+    user_id          BIGINT        NULL,
     customer_name    NVARCHAR(150) NOT NULL,
     customer_address NVARCHAR(255) NOT NULL,
     is_active        BIT           NOT NULL DEFAULT 1
@@ -187,8 +188,32 @@ CREATE TABLE dbo.shipments (
 );
 GO
 
+-- ==========================================================
+-- 7. NGƯỜI DÙNG ỨNG DỤNG (Application-level Auth & RBAC)
+-- ==========================================================
+IF OBJECT_ID(N'dbo.users', N'U') IS NULL
+CREATE TABLE dbo.users (
+    user_id            BIGINT IDENTITY(1,1) PRIMARY KEY,
+    user_name          VARCHAR(100)  NOT NULL,
+    user_password_hash VARCHAR(255)  NOT NULL,
+    full_name          NVARCHAR(150) NOT NULL,
+    email              VARCHAR(150)  NOT NULL,
+    user_role          VARCHAR(50)   NOT NULL DEFAULT 'customer',
+    is_active          BIT           NOT NULL DEFAULT 1,
+
+    CONSTRAINT UQ_users_name  UNIQUE (user_name),
+    CONSTRAINT UQ_users_email UNIQUE (email),
+    CONSTRAINT CK_users_role  CHECK (user_role IN ('customer', 'admin', 'sales', 'warehouse', 'delivery'))
+);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = N'FK_customers_users')
+    ALTER TABLE dbo.customers
+        ADD CONSTRAINT FK_customers_users FOREIGN KEY (user_id) REFERENCES dbo.users(user_id);
+GO
+
 -- Ghi lịch sử migration khởi tạo toàn bộ CSDL
 IF NOT EXISTS (SELECT 1 FROM dbo.schema_migrations WHERE version = '001')
     INSERT INTO dbo.schema_migrations (version, description)
-    VALUES ('001', N'Init database ecomm_mini, schema_migrations and all 13 tables');
+    VALUES ('001', N'Init database ecomm_mini, schema_migrations and all 14 tables');
 GO
